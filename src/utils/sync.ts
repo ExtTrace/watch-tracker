@@ -10,7 +10,7 @@ import {
 } from './storage';
 import { WT_API_URL } from '../config/env';
 
-const SYNC_API_URL = `${WT_API_URL}/api/sync`;
+const SYNC_API_URL = `${WT_API_URL}/awt/sync`;
 
 export async function pushToCloud(): Promise<void> {
   try {

@@ -4,7 +4,7 @@ export async function sendTelegramNotification(
   chatId: string,
   message: string,
 ): Promise<void> {
-  const url = `${WT_API_URL}/api/notify`;
+  const url = `${WT_API_URL}/awt/notify`;
   const response = await fetch(url, {
     method: 'POST',
     headers: {
