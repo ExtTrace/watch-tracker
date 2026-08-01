@@ -233,16 +233,19 @@ export async function extractYouTubeWatchData(): Promise<MediaItem | null> {
   const channelHandle = extractYouTubeChannelHandle();
   const allowedChannels = await getYouTubeChannels();
 
-  if (
-    !videoId ||
-    !rawTitle ||
-    !channel ||
-    !matchesAllowedYouTubeChannel(channel, channelHandle, allowedChannels)
-  ) {
+  if (!videoId || !rawTitle || !channel) {
     return null;
   }
 
+  const isAllowedChannel = matchesAllowedYouTubeChannel(channel, channelHandle, allowedChannels);
   const parsedTitle = parseYouTubeTitleParts(rawTitle);
+
+  // Allow tracking if channel is in allowedChannels list OR if an episode number (Episode X / Ep X / Eps X) was explicitly detected in title
+  const shouldTrack = isAllowedChannel || Boolean(parsedTitle.episode);
+
+  if (!shouldTrack) {
+    return null;
+  }
 
   const canonicalUrl = `${YOUTUBE_URL}/watch?v=${videoId}`;
 

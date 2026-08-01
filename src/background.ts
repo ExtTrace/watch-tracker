@@ -5,7 +5,7 @@ import { searchAniListAnime } from './utils/anilist';
 import { dateFormatter } from './utils/formatters';
 import { sendDiscordNotification } from './utils/discord';
 import { pullFromCloud, pushToCloud } from './utils/sync';
-import { STORAGE_KEY, TELEGRAM_SETTINGS_KEY, DISCORD_SETTINGS_KEY, CLOUD_SETTINGS_KEY } from './constants/storage';
+import { STORAGE_KEY, TELEGRAM_SETTINGS_KEY, DISCORD_SETTINGS_KEY, CLOUD_SETTINGS_KEY, YOUTUBE_CHANNELS_KEY, ANIME_DOMAINS_KEY } from './constants/storage';
 
 let isPulling = false;
 
@@ -122,14 +122,20 @@ chrome.runtime.onInstalled.addListener(() => {
   runMigration('onInstalled');
   scheduleDailyDigest();
   isPulling = true;
-  pullFromCloud().finally(() => { isPulling = false; });
+  pullFromCloud().finally(() => {
+    isPulling = false;
+    void pushToCloud();
+  });
 });
 
 chrome.runtime.onStartup.addListener(() => {
   runMigration('onStartup');
   scheduleDailyDigest();
   isPulling = true;
-  pullFromCloud().finally(() => { isPulling = false; });
+  pullFromCloud().finally(() => {
+    isPulling = false;
+    void pushToCloud();
+  });
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
@@ -352,7 +358,14 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 });
 
 chrome.storage.local.onChanged.addListener((changes) => {
-  const keysToSync = [STORAGE_KEY, TELEGRAM_SETTINGS_KEY, DISCORD_SETTINGS_KEY, CLOUD_SETTINGS_KEY];
+  const keysToSync = [
+    STORAGE_KEY,
+    TELEGRAM_SETTINGS_KEY,
+    DISCORD_SETTINGS_KEY,
+    CLOUD_SETTINGS_KEY,
+    YOUTUBE_CHANNELS_KEY,
+    ANIME_DOMAINS_KEY,
+  ];
   const hasChanged = keysToSync.some((key) => changes[key] !== undefined);
   if (hasChanged && !isPulling) {
     void pushToCloud();

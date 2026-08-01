@@ -39,7 +39,7 @@ export function parseYouTubeTitleParts(rawTitle: string): {
   title: string;
   episode: string | null;
 } {
-  const episodeMatch = rawTitle.match(/\b(?:episode|ep)\.?\s*(\d+)\b/i);
+  const episodeMatch = rawTitle.match(/\b(?:episode|ep|eps)\.?\s*(\d+)\b/i);
   const episode = episodeMatch ? `Episode ${episodeMatch[1]}` : null;
 
   if (!episodeMatch || episodeMatch.index === undefined) {

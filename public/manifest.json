@@ -15,7 +15,8 @@
     "https://www.youtube.com/*",
     "https://youtube.com/*",
     "https://api.telegram.org/*",
-    "https://graphql.anilist.co/*"
+    "https://graphql.anilist.co/*",
+    "https://wt-api.dirgafeb.my.id/*"
   ],
   "optional_host_permissions": ["https://*/*"],
   "background": {
