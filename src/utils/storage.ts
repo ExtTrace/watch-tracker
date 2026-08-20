@@ -561,15 +561,33 @@ export async function upsertMediaItem(item: MediaItem): Promise<void> {
 
   let mergedItem = item;
   if (existingItem) {
+    const isSameEpisode = Boolean(
+      existingItem.episode && item.episode && existingItem.episode === item.episode
+    );
+    const isNewEpisode = Boolean(
+      existingItem.episode && item.episode && existingItem.episode !== item.episode
+    );
+
     mergedItem = {
       ...existingItem,
       ...item,
+      season: item.season ?? existingItem.season,
+      episode: item.episode ?? existingItem.episode,
+      episodeTitle: isSameEpisode
+        ? (item.episodeTitle ?? existingItem.episodeTitle)
+        : (item.episodeTitle ?? (isNewEpisode ? null : existingItem.episodeTitle)),
+      publishedAt: item.publishedAt ?? existingItem.publishedAt,
+      nextEpisode: item.nextEpisode ?? existingItem.nextEpisode,
+      nextEpisodeAvailableAt: item.nextEpisodeAvailableAt ?? existingItem.nextEpisodeAvailableAt,
+      thumbnail: item.thumbnail ?? existingItem.thumbnail,
+      watchUrl: item.watchUrl ?? existingItem.watchUrl,
     };
 
     // If user watched an episode equal to or greater than the notified next episode, clear hasNewEpisode
     let hasNewEpisode = existingItem.hasNewEpisode ?? false;
     
-    const userWatchedEpMatch = item.episode?.match(/\d+/);
+    const effectiveEpisode = mergedItem.episode;
+    const userWatchedEpMatch = effectiveEpisode?.match(/\d+/);
     const userWatchedEpNum = userWatchedEpMatch ? parseInt(userWatchedEpMatch[0], 10) : 0;
 
     if (existingItem.lastNotifiedEpisode) {

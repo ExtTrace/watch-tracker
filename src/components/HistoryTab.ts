@@ -219,10 +219,11 @@ function createUploadDayBadge(day: string): HTMLElement {
 }
 
 function buildMetadataText(item: MediaItem): string {
+  const parts = [item.season, item.episode, item.episodeTitle].filter(Boolean);
   if (item.episode && item.episodeTitle && item.episode === item.episodeTitle) {
-    return item.episode;
+    return [item.season, item.episode].filter(Boolean).join(' - ');
   }
-  return [item.episode, item.episodeTitle].filter(Boolean).join(' - ');
+  return parts.join(' - ');
 }
 
 function buildNetflixEpisodeStatusText(item: MediaItem): string | null {

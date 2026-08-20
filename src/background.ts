@@ -162,6 +162,7 @@ async function checkNewEpisodes(): Promise<void> {
   let updated = false;
   const newlyReleased: { title: string; episode: string; link: string }[] = [];
   const upcomingReminders: { title: string; episode: string; time: string; link: string }[] = [];
+  const pendingUnwatched: { title: string; episode: string; link: string }[] = [];
 
   for (const item of storage.items) {
     if (item.isArchived) continue;
@@ -229,6 +230,31 @@ async function checkNewEpisodes(): Promise<void> {
         updated = true;
       }
     }
+
+    // Collect unwatched episodes that have ALREADY AIRED but user hasn't watched yet
+    let isUnwatched = false;
+    let unwatchedEpDisplay = '';
+
+    if (item.lastNotifiedEpisode) {
+      const notifiedEpMatch = item.lastNotifiedEpisode.match(/\d+/);
+      const notifiedEpNum = notifiedEpMatch ? parseInt(notifiedEpMatch[0], 10) : 0;
+      const userWatchedEpMatch = item.episode?.match(/\d+/);
+      const userWatchedEpNum = userWatchedEpMatch ? parseInt(userWatchedEpMatch[0], 10) : 0;
+
+      if (notifiedEpNum > userWatchedEpNum) {
+        isUnwatched = true;
+        unwatchedEpDisplay = item.lastNotifiedEpisode;
+      }
+    }
+
+    const isNewlyReleasedToday = newlyReleased.some((r) => r.title === item.title);
+    if (isUnwatched && !isNewlyReleasedToday) {
+      pendingUnwatched.push({
+        title: item.title,
+        episode: unwatchedEpDisplay,
+        link: item.url,
+      });
+    }
   }
 
   let fullMessage = '';
@@ -242,9 +268,16 @@ async function checkNewEpisodes(): Promise<void> {
   }
 
   if (newlyReleased.length > 0) {
-    fullMessage += `🎬 <b>${newlyReleased.length} Anime Sedang Tayang!</b>\n\n`;
+    fullMessage += `🎬 <b>${newlyReleased.length} Anime Rilis Hari Ini!</b>\n\n`;
     for (const release of newlyReleased) {
       fullMessage += `<b>${release.title}</b>\n${release.episode} - <a href="${release.link}">Tonton Sekarang</a>\n\n`;
+    }
+  }
+
+  if (pendingUnwatched.length > 0) {
+    fullMessage += `📌 <b>${pendingUnwatched.length} Anime Belum Sempat Ditonton:</b>\n\n`;
+    for (const pending of pendingUnwatched) {
+      fullMessage += `<b>${pending.title}</b>\n${pending.episode} - <a href="${pending.link}">Tonton Sekarang</a>\n\n`;
     }
   }
 
