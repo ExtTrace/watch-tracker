@@ -39,7 +39,7 @@ export function parseYouTubeTitleParts(rawTitle: string): {
   title: string;
   episode: string | null;
 } {
-  const episodeMatch = rawTitle.match(/\b(?:episode|ep|eps)\.?\s*(\d+)\b/i);
+  const episodeMatch = rawTitle.match(/(?:#|\b(?:episode|ep|eps)\.?\s*)(\d+)\b/i);
   const episode = episodeMatch ? `Episode ${episodeMatch[1]}` : null;
 
   if (!episodeMatch || episodeMatch.index === undefined) {
@@ -73,8 +73,9 @@ function extractYouTubeSeriesTitle(title: string): string {
   const cleaned = title
     .replace(/\[[^\]]*indonesia[^\]]*\]/gi, '')
     .replace(/\([^)]*indonesia[^)]*\)/gi, '')
-    .replace(/\s*-\s*(episode|ep)\.?\s*\d+\b.*$/i, '')
-    .replace(/\s+(episode|ep)\.?\s*\d+\b.*$/i, '')
+    .replace(/\s*-\s*(?:#|\b(?:episode|ep)\.?\s*)\d+\b.*$/i, '')
+    .replace(/\s+(?:#|\b(?:episode|ep)\.?\s*)\d+\b.*$/i, '')
+    .replace(/\s*#\d+\b.*$/i, '')
     .replace(/\s*-\s*\d+\b.*$/i, '')
     .replace(/\s+/g, ' ')
     .trim();
